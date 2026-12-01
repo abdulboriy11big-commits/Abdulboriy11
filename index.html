@@ -1,0 +1,483 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Calculator 3.0</title>
+
+<style>
+:root {
+    --bg: #080d18;
+    --panel: #141e30;
+    --screen: #091321;
+    --text: #ffffff;
+    --muted: #91a3bc;
+    --button: #263750;
+    --function: #204568;
+    --accent: #159c91;
+    --orange: #e58a32;
+    --border: #34445d;
+}
+
+body[data-theme="light"] {
+    --bg: #e9eef7;
+    --panel: #ffffff;
+    --screen: #edf2f9;
+    --text: #172238;
+    --muted: #63738b;
+    --button: #dce5f1;
+    --function: #c8e5fa;
+    --accent: #087f78;
+    --orange: #c46a16;
+    --border: #cbd6e5;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 25px 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    transition: background .25s, color .25s;
+}
+
+.app {
+    width: 100%;
+    max-width: 620px;
+    padding: 22px;
+    border-radius: 22px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    box-shadow: 0 15px 50px #0003;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.logo {
+    color: #42bdf4;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.theme {
+    background: var(--button);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 12px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.screen {
+    background: var(--screen);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 15px;
+    margin-bottom: 18px;
+}
+
+#display {
+    display: block;
+    width: 100%;
+    background: transparent;
+    color: var(--text);
+    border: none;
+    outline: none;
+    text-align: right;
+    font-size: clamp(22px, 5vw, 38px);
+    min-height: 55px;
+    padding: 8px 2px;
+}
+
+#result {
+    text-align: right;
+    color: #28b8ad;
+    font-size: clamp(20px, 4vw, 30px);
+    min-height: 36px;
+    overflow-wrap: anywhere;
+}
+
+.section {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin: 17px 0 10px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 9px;
+}
+
+button.key {
+    min-width: 0;
+    height: 55px;
+    border: none;
+    border-radius: 12px;
+    background: var(--button);
+    color: var(--text);
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .15s;
+}
+
+button.key:hover {
+    filter: brightness(1.16);
+    transform: translateY(-2px);
+}
+
+button.key:active {
+    transform: scale(.95);
+}
+
+.function { background: var(--function) !important; }
+.operator { background: var(--orange) !important; color: white !important; }
+.equal { background: var(--accent) !important; color: white !important; }
+.clear { background: #bd3f50 !important; color: white !important; }
+
+.history {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 12px;
+    background: var(--screen);
+}
+
+.history h3 {
+    font-size: 16px;
+    margin-top: 0;
+}
+
+#historyList {
+    color: var(--muted);
+    line-height: 2;
+    overflow-wrap: anywhere;
+}
+
+@media(max-width: 420px) {
+    .app { padding: 14px; }
+    .grid { gap: 6px; }
+    button.key { height: 48px; font-size: 14px; }
+}
+</style>
+</head>
+
+<body data-theme="dark">
+
+<div class="app">
+
+<div class="header">
+    <div>
+        <div class="logo">NOVA CALCULATOR</div>
+        <div class="subtitle">SCIENTIFIC EDITION 3.0</div>
+    </div>
+    <button class="theme" onclick="toggleTheme()" id="themeButton">
+        ☀ Light
+    </button>
+</div>
+
+<div class="screen">
+    <input id="display" placeholder="Enter calculation..." autocomplete="off">
+    <div id="result">0</div>
+</div>
+
+<div class="section">SCIENTIFIC FUNCTIONS</div>
+
+<div class="grid">
+    <button class="key function" onclick="add('sin(')">sin</button>
+    <button class="key function" onclick="add('cos(')">cos</button>
+    <button class="key function" onclick="add('tan(')">tan</button>
+    <button class="key function" onclick="add('sqrt(')">√</button>
+    <button class="key function" onclick="add('^2')">x²</button>
+
+    <button class="key function" onclick="add('log(')">log</button>
+    <button class="key function" onclick="add('ln(')">ln</button>
+    <button class="key function" onclick="add('^')">xʸ</button>
+    <button class="key function" onclick="add('pi')">π</button>
+    <button class="key function" onclick="add('!')">x!</button>
+</div>
+
+<div class="section">MAIN CALCULATOR</div>
+
+<div class="grid">
+    <button class="key clear" onclick="clearAll()">AC</button>
+    <button class="key" onclick="deleteLast()">DEL</button>
+    <button class="key" onclick="add('(')">(</button>
+    <button class="key" onclick="add(')')">)</button>
+    <button class="key operator" onclick="add('/')">÷</button>
+
+    <button class="key" onclick="add('7')">7</button>
+    <button class="key" onclick="add('8')">8</button>
+    <button class="key" onclick="add('9')">9</button>
+    <button class="key operator" onclick="add('*')">×</button>
+    <button class="key operator" onclick="add('-')">−</button>
+
+    <button class="key" onclick="add('4')">4</button>
+    <button class="key" onclick="add('5')">5</button>
+    <button class="key" onclick="add('6')">6</button>
+    <button class="key operator" onclick="add('+')">+</button>
+    <button class="key equal" onclick="calculate()">=</button>
+
+    <button class="key" onclick="add('1')">1</button>
+    <button class="key" onclick="add('2')">2</button>
+    <button class="key" onclick="add('3')">3</button>
+    <button class="key" onclick="add('0')">0</button>
+    <button class="key" onclick="add('.')">.</button>
+
+    <button class="key function" onclick="add('e')">e</button>
+    <button class="key function" onclick="add('%')">%</button>
+    <button class="key function" onclick="add('abs(')">abs</button>
+    <button class="key function" onclick="add('Ans')">Ans</button>
+    <button class="key function" onclick="toggleAngle()" id="angleButton">DEG</button>
+</div>
+
+<div class="history">
+    <h3>Calculation History</h3>
+    <div id="historyList">No calculations yet.</div>
+    <button class="key" style="margin-top:10px;padding:0 15px;width:auto"
+    onclick="clearHistory()">Clear history</button>
+</div>
+
+</div>
+
+<script>
+const display = document.getElementById("display");
+const result = document.getElementById("result");
+const historyList = document.getElementById("historyList");
+
+let lastAnswer = 0;
+let history = [];
+let degrees = true;
+
+function add(value) {
+    const start = display.selectionStart;
+    const end = display.selectionEnd;
+    const old = display.value;
+    const insertion = value === "Ans" ? String(lastAnswer) : value;
+
+    display.value = old.slice(0,start) + insertion + old.slice(end);
+    display.focus();
+    display.setSelectionRange(start + insertion.length,start + insertion.length);
+}
+
+function clearAll() {
+    display.value = "";
+    result.textContent = "0";
+    display.focus();
+}
+
+function deleteLast() {
+    const start = display.selectionStart;
+    const end = display.selectionEnd;
+
+    if (start !== end) {
+        display.setRangeText("",start,end,"end");
+    } else if (start > 0) {
+        display.setRangeText("",start-1,start,"end");
+    }
+}
+
+function toggleTheme() {
+    const body = document.body;
+    const light = body.dataset.theme === "dark";
+
+    body.dataset.theme = light ? "light" : "dark";
+    document.getElementById("themeButton").textContent =
+        light ? "☾ Dark" : "☀ Light";
+}
+
+function toggleAngle() {
+    degrees = !degrees;
+    document.getElementById("angleButton").textContent =
+        degrees ? "DEG" : "RAD";
+}
+
+function evaluate(input) {
+    const tokens = input.match(/(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?|[a-zA-Z]+|[()+\-*/^%!]/gi) || [];
+    const joined = tokens.join("");
+    if (joined !== input.replace(/\s/g,"")) throw Error("Invalid input");
+
+    let i = 0;
+
+    function peek() { return tokens[i]; }
+    function take(t) {
+        if (peek() === t) return tokens[i++];
+        throw Error("Check brackets");
+    }
+
+    function expression() {
+        let v = term();
+        while (peek() === "+" || peek() === "-") {
+            const op = tokens[i++];
+            const r = term();
+            v = op === "+" ? v+r : v-r;
+        }
+        return v;
+    }
+
+    function term() {
+        let v = unary();
+        while (peek() === "*" || peek() === "/") {
+            const op = tokens[i++];
+            const r = unary();
+            if (op === "/" && r === 0) throw Error("Cannot divide by zero");
+            v = op === "*" ? v*r : v/r;
+        }
+        return v;
+    }
+
+    function unary() {
+        if (peek() === "+") { i++; return unary(); }
+        if (peek() === "-") { i++; return -unary(); }
+        return power();
+    }
+
+    function power() {
+        let v = postfix();
+        if (peek() === "^") {
+            i++;
+            v = Math.pow(v,unary());
+        }
+        return v;
+    }
+
+    function postfix() {
+        let v = primary();
+        while (peek() === "!" || peek() === "%") {
+            const op = tokens[i++];
+            if (op === "%") v /= 100;
+            else {
+                if (v < 0 || !Number.isInteger(v) || v > 170)
+                    throw Error("Invalid factorial");
+                let f = 1;
+                for (let n=2;n<=v;n++) f *= n;
+                v = f;
+            }
+        }
+        return v;
+    }
+
+    function primary() {
+        const t = peek();
+
+        if (t === "(") {
+            i++;
+            const v = expression();
+            take(")");
+            return v;
+        }
+
+        if (t && !isNaN(Number(t))) {
+            i++;
+            return Number(t);
+        }
+
+        if (t && /^[a-z]+$/i.test(t)) {
+            i++;
+            const name = t.toLowerCase();
+
+            if (name === "pi") return Math.PI;
+            if (name === "e") return Math.E;
+
+            take("(");
+            const x = expression();
+            take(")");
+
+            const a = degrees ? x*Math.PI/180 : x;
+
+            const funcs = {
+                sin: () => Math.sin(a),
+                cos: () => Math.cos(a),
+                tan: () => {
+                    if (degrees && Math.abs(Math.cos(a)) < 1e-12)
+                        throw Error("Undefined tangent");
+                    return Math.tan(a);
+                },
+                sqrt: () => Math.sqrt(x),
+                log: () => Math.log10(x),
+                ln: () => Math.log(x),
+                abs: () => Math.abs(x)
+            };
+
+            if (!funcs[name]) throw Error("Unknown function");
+            return funcs[name]();
+        }
+
+        throw Error("Invalid expression");
+    }
+
+    const answer = expression();
+    if (i !== tokens.length) throw Error("Invalid expression");
+    if (!Number.isFinite(answer)) throw Error("Math error");
+    return answer;
+}
+
+function calculate() {
+    try {
+        if (!display.value.trim()) return;
+
+        const answer = evaluate(display.value);
+        lastAnswer = answer;
+        const formatted = Number(answer.toPrecision(12));
+
+        result.textContent = "= " + formatted;
+
+        history.unshift(display.value + " = " + formatted);
+        history = history.slice(0,10);
+        renderHistory();
+    } catch(e) {
+        result.textContent = e.message;
+    }
+}
+
+function renderHistory() {
+    historyList.replaceChildren();
+
+    if (!history.length) {
+        historyList.textContent = "No calculations yet.";
+        return;
+    }
+
+    history.forEach(item => {
+        const row = document.createElement("div");
+        row.textContent = item;
+        historyList.appendChild(row);
+    });
+}
+
+function clearHistory() {
+    history = [];
+    renderHistory();
+}
+
+display.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        calculate();
+    }
+    if (event.key === "Escape") clearAll();
+});
+</script>
+
+</body>
+</html>
